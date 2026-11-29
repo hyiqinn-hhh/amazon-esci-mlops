@@ -4,7 +4,7 @@
 Amazon ESCI English Task 1; relevance labels E/S/C/I. Preserve the official test split.
 
                 pairs  queries  products
-project_split                           
+project_split
 test           181701     8956    164900
 train          335658    16710    288609
 validation      83995     4178     79665
