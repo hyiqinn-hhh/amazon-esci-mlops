@@ -1,4 +1,0 @@
-splits,query_id_overlap,normalized_query_overlap,product_overlap
-train/validation,0,0,16313
-train/test,0,0,30195
-validation/test,0,0,10799

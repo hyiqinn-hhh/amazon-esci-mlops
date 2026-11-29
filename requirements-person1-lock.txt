@@ -1,8 +1,0 @@
-pandas==3.0.2
-numpy==1.26.4
-pyarrow==23.0.1
-matplotlib==3.8.0
-scikit-learn==1.7.2
-nbformat==5.9.2
-nbclient==0.8.0
-ipykernel==6.28.0

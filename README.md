@@ -40,16 +40,18 @@ Teammates will be invited as collaborators once their usernames are supplied. Ea
 Status: Person 1 data preparation, EDA, split exports, and shared evaluation are complete. Model training, serving, and monitoring belong to the remaining work.
 
 
-## Person 1: run the notebook
+## Person 1 notebook
 
-```bash
-python -m pip install -r requirements-person1.txt
-python scripts/download_data.py
-python -m unittest discover -s tests -v
-```
+Open `notebooks/01_eda_and_data_preparation.ipynb` in VS Code. It contains executed EDA, findings in Markdown cells, query-grouped splitting, preprocessing, and metric examples.
 
-Open `notebooks/01_eda_and_data_preparation.ipynb` in VS Code, select a Python environment with these packages, and choose **Run All**. The committed notebook contains executed outputs. Exact execution versions are saved in `reports/data_metadata.json` and `requirements-person1-lock.txt` (Python 3.11). The notebook supports running from the repository root or `notebooks/`.
+Install `requirements-person1.txt` in a Python 3.11 environment to rerun it. Place the three dataset files from the [dataset release](https://github.com/hyiqinn-hhh/amazon-esci-mlops/releases/tag/dataset-v1) in `data/raw/`. Large raw and prepared datasets stay local.
 
-Prepared files are written to `data/processed/`: train, validation, test, and a training-only monitoring reference. These files and the original downloads are excluded from Git; every teammate can recreate them using the pinned download and notebook. Original full data also remains available in the dataset-v1 GitHub release.
+Use the training file as the monitoring reference. Local prepared files: `data/processed/train.parquet`, `validation.parquet`, and `test.parquet`. Training/validation/test contain 335,658 / 83,995 / 181,701 pairs, respectively.
 
-Read `docs/data_contract.md` for the schema and evaluation interface. `reports/person1_findings.md` contains measured findings and Person 1 presentation notes. Figures are in `reports/figures/`. No trained model or deployed-test performance is claimed in this contribution.
+## Shared evaluation and data contract
+
+`src/evaluation/ranking.py` provides `evaluate_predictions(truth, predictions, k=10)`, returning summary metrics and a per-query table. Truth needs query_id, product_id, product_locale, esci_label; predictions need the same three IDs plus score. Larger scores mean greater relevance. Candidate keys must match exactly, with no duplicates or nonfinite scores.
+
+NDCG@10 uses linear gains E=1, S=0.1, C=0.01, I=0; ties break by product ID; zero-IDCG queries score zero; queries receive equal weight. Run evaluator tests with `python -m unittest discover -s tests -v`.
+
+Use query_text, product_title_text, and product_description_text as prepared text inputs. They fill missing values and normalize whitespace. Original text, missingness indicators, character lengths, IDs, labels, gains, official split and project_split are retained. Never use labels, gains, IDs or split flags as model predictors. For corrupted inputs, regenerate cleaned text and length/missingness fields after changing the original fields.

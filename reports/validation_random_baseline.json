@@ -1,6 +1,0 @@
-{
-  "ndcg@10": 0.5762932276474577,
-  "queries": 4178,
-  "pairs": 83995,
-  "zero_idcg_queries": 0
-}
