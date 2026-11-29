@@ -1,0 +1,58 @@
+{
+  "source_revision": "7916cdf6ab75a462e77f20ab40428a10923998d5",
+  "sha256": {
+    "shopping_queries_dataset_examples.parquet": "4a735b693b4a424a6fc67f5be6e4c811495c488bbf66d02a602d308b2744263a",
+    "shopping_queries_dataset_products.parquet": "25124442d064d64b26f74082d6fa09438d679efc0c183cf28d19064a2b65a265",
+    "shopping_queries_dataset_sources.csv": "a5fed8ecc016443de40bf3c63098f0e3f23bbe4daa4236f1c38b8c3184778c50"
+  },
+  "seed": 42,
+  "validation_query_fraction": 0.2,
+  "filter": {
+    "small_version": 1,
+    "product_locale": "us"
+  },
+  "versions": {
+    "pandas": "3.0.2",
+    "numpy": "1.26.4",
+    "pyarrow": "23.0.1",
+    "matplotlib": "3.8.0",
+    "scikit-learn": "1.7.2",
+    "nbformat": "5.9.2",
+    "nbclient": "0.8.0",
+    "ipykernel": "6.28.0"
+  },
+  "python": "3.11.7",
+  "split_counts": [
+    {
+      "project_split": "test",
+      "pairs": 181701,
+      "queries": 8956,
+      "products": 164900
+    },
+    {
+      "project_split": "train",
+      "pairs": 335658,
+      "queries": 16710,
+      "products": 288609
+    },
+    {
+      "project_split": "validation",
+      "pairs": 83995,
+      "queries": 4178,
+      "products": 79665
+    }
+  ],
+  "manifest_sha256": "850a961e243e2cb1d9b7decf974146f89a5bb065cf5e59316875538d596b1df5",
+  "metric": {
+    "name": "NDCG@10",
+    "gains": {
+      "E": 1.0,
+      "S": 0.1,
+      "C": 0.01,
+      "I": 0.0
+    },
+    "tie_break": "product_id ascending",
+    "zero_idcg": 0,
+    "aggregation": "macro mean over query groups"
+  }
+}

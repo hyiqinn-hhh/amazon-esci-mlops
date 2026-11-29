@@ -37,4 +37,19 @@ Teammates will be invited as collaborators once their usernames are supplied. Ea
 - [ ] Changed test API predictions, metric, and monitoring comparison using the same model.
 - [ ] Presentation with GitHub link, member contributions, and video demo of steps #7 and #9.
 
-Status: Repository and dataset setup. Model training, serving, and monitoring are not yet implemented.
+Status: Person 1 data preparation, EDA, split exports, and shared evaluation are complete. Model training, serving, and monitoring belong to the remaining work.
+
+
+## Person 1: run the notebook
+
+```bash
+python -m pip install -r requirements-person1.txt
+python scripts/download_data.py
+python -m unittest discover -s tests -v
+```
+
+Open `notebooks/01_eda_and_data_preparation.ipynb` in VS Code, select a Python environment with these packages, and choose **Run All**. The committed notebook contains executed outputs. Exact execution versions are saved in `reports/data_metadata.json` and `requirements-person1-lock.txt` (Python 3.11). The notebook supports running from the repository root or `notebooks/`.
+
+Prepared files are written to `data/processed/`: train, validation, test, and a training-only monitoring reference. These files and the original downloads are excluded from Git; every teammate can recreate them using the pinned download and notebook. Original full data also remains available in the dataset-v1 GitHub release.
+
+Read `docs/data_contract.md` for the schema and evaluation interface. `reports/person1_findings.md` contains measured findings and Person 1 presentation notes. Figures are in `reports/figures/`. No trained model or deployed-test performance is claimed in this contribution.

@@ -1,0 +1,4 @@
+project_split,pairs,queries,products
+test,181701,8956,164900
+train,335658,16710,288609
+validation,83995,4178,79665
