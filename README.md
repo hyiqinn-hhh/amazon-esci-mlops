@@ -55,3 +55,11 @@ Use the training file as the monitoring reference. Local prepared files: `data/p
 NDCG@10 uses linear gains E=1, S=0.1, C=0.01, I=0; ties break by product ID; zero-IDCG queries score zero; queries receive equal weight. Run evaluator tests with `python -m unittest discover -s tests -v`.
 
 Use query_text, product_title_text, and product_description_text as prepared text inputs. They fill missing values and normalize whitespace. Original text, missingness indicators, character lengths, IDs, labels, gains, official split and project_split are retained. Never use labels, gains, IDs or split flags as model predictors. For corrupted inputs, regenerate cleaned text and length/missingness fields after changing the original fields.
+
+## Product-text improvements
+
+Part 5G of the notebook cleans recognizable HTML tags, decodes HTML entities, and normalizes whitespace in product metadata while preserving original text and query wording. It adds `*_clean`, `*_clean_missing`, and `*_clean_length` fields.
+
+`product_text` contains the title, description when available (otherwise bullet points), and available brand/color. `product_text_source` records description/bullet_points/metadata_only/title_only; `product_text_length` measures characters. Compare this enriched input against the query/title baseline on validation before choosing it for training.
+
+The conflicting-label audit checks identical normalized query and enriched product text with different labels in the development pool. It flags examples for review and does not change benchmark labels or remove candidates. Rebuild all cleaned and enriched fields after changing raw test features for the later corruption experiment.
