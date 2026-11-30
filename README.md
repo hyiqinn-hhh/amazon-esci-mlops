@@ -44,7 +44,7 @@ Status: Person 1 data preparation, EDA, reproducible split export, and shared ev
 
 Open `notebooks/01_eda_and_data_preparation.ipynb` in VS Code. It contains executed EDA, findings in Markdown cells, query-grouped splitting, preprocessing, and metric examples.
 
-Install `requirements-person1.txt` in a Python 3.11 environment to rerun it. Place the three dataset files from the [dataset release](https://github.com/hyiqinn-hhh/amazon-esci-mlops/releases/tag/dataset-v1) in `data/raw/`. Large raw and prepared datasets stay local. Run all cells in order, including the export cell in Section 7.1, to create the processed files. The notebook verifies each saved file before replacing an existing copy. A fresh clone contains no processed datasets.
+Install `requirements-person1.txt` in a Python 3.11 environment to rerun it. Place the three dataset files from the [dataset release](https://github.com/hyiqinn-hhh/amazon-esci-mlops/releases/tag/dataset-v1) in `data/raw/`. Large raw and prepared datasets stay local. Run all cells in order, including the export cell in Section 7.1, to create the processed files. The notebook verifies each saved file before replacing an existing copy. A fresh clone contains no processed datasets. Download the ready-to-use [processed datasets from processed-v1](https://github.com/hyiqinn-hhh/amazon-esci-mlops/releases/tag/processed-v1) into `data/processed/`, or reproduce them by running the notebook.
 
 Use the training file as the monitoring reference. Local prepared files: `data/processed/train.parquet`, `validation.parquet`, and `test.parquet`. Training/validation/test contain 335,658 / 83,995 / 181,701 pairs, respectively.
 
