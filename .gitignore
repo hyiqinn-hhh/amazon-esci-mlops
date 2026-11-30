@@ -1,10 +1,6 @@
-data/raw/*
-!data/raw/.gitkeep
-data/processed/*
-!data/processed/.gitkeep
-!data/processed/README.md
 __pycache__/
 .ipynb_checkpoints/
 .venv/
 .env
 .DS_Store
+*.parquet.part

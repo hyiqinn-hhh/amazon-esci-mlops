@@ -6,9 +6,18 @@ Product search relevance ranking using Prefect, MLflow, Docker/FastAPI, and Evid
 
 Official source: https://github.com/amazon-science/esci-data
 
-The original dataset files are available in this repository's **Releases → dataset-v1**. Download examples.parquet, products.parquet, and sources.csv using their full shopping_queries_dataset_* filenames. These are the unmodified multilingual source files. For our English Task 1 project, filter examples to small_version == 1 and product_locale == 'us'. Join products on both product_id and product_locale. Preserve the official split column; create a query-grouped validation set only from training data.
+The actual raw files are tracked in `data/raw/` and the prepared train/validation/test files are tracked in `data/processed/`. Parquet files use Git LFS because they exceed ordinary GitHub file limits. The query-source CSV, dataset license, and notice are also included in `data/raw/`.
 
-Source revision: 7916cdf6ab75a462e77f20ab40428a10923998d5. Original dataset license and notice accompany the release. Full data is stored as release assets to keep large binary files out of code history.
+Install Git LFS before cloning, then run:
+
+```bash
+git lfs install
+git clone https://github.com/hyiqinn-hhh/amazon-esci-mlops.git
+cd amazon-esci-mlops
+git lfs pull
+```
+
+Source revision: `7916cdf6ab75a462e77f20ab40428a10923998d5`. Task selection: `small_version == 1` and `product_locale == 'us'`. Product metadata is joined on product ID and locale. The official test split is preserved.
 
 Primary metric: query-averaged NDCG@10. Document relevance gains and tie handling before implementation. Never tune using held-out test results.
 
@@ -44,7 +53,7 @@ Status: Person 1 data preparation, EDA, reproducible split export, and shared ev
 
 Open `notebooks/01_eda_and_data_preparation.ipynb` in VS Code. It contains executed EDA, findings in Markdown cells, query-grouped splitting, preprocessing, and metric examples.
 
-Install `requirements-person1.txt` in a Python 3.11 environment to rerun it. Place the three dataset files from the [dataset release](https://github.com/hyiqinn-hhh/amazon-esci-mlops/releases/tag/dataset-v1) in `data/raw/`. Large raw and prepared datasets stay local. Run all cells in order, including the export cell in Section 7.1, to create the processed files. The notebook verifies each saved file before replacing an existing copy. A fresh clone contains no processed datasets. Download the ready-to-use [processed datasets from processed-v1](https://github.com/hyiqinn-hhh/amazon-esci-mlops/releases/tag/processed-v1) into `data/processed/`, or reproduce them by running the notebook.
+Install `requirements-person1.txt` in a Python 3.11 environment to rerun the notebook. After `git lfs pull`, the actual raw and processed files are present in their respective folders. Run the notebook through Section 7.1 to regenerate the processed files after changing preparation rules. The export verifies each saved file before replacing an existing copy.
 
 Use the training file as the monitoring reference. Local prepared files: `data/processed/train.parquet`, `validation.parquet`, and `test.parquet`. Training/validation/test contain 335,658 / 83,995 / 181,701 pairs, respectively.
 
