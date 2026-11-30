@@ -23,12 +23,12 @@ Primary metric: query-averaged NDCG@10. Document relevance gains and tie handlin
 
 ## Collaboration
 
-Teammates will be invited as collaborators once their usernames are supplied. Each person works on their own branch, commits using their own GitHub-linked email, and opens a pull request for review. GitHub contributor credit appears when their authored commits are merged into main; collaborator access alone does not create contribution credit.
+Collaborator invitations have been sent to @RuiGong01, @zhongjiaying, and @CiiiW; recipients must accept their invitations. Each person works on their own branch, commits using their own GitHub-linked email, and opens a pull request for review. GitHub contributor credit appears when their authored commits are merged into main; collaborator access alone does not create contribution credit.
 
 ## Delivery checklist
 
-- [ ] EDA, label counts, missing values, query/candidate counts, text lengths.
-- [ ] Reproducible query-grouped validation split and NDCG@10 evaluator.
+- [x] EDA, label counts, missing values, query/candidate counts, text lengths.
+- [x] Reproducible query-grouped validation split and NDCG@10 evaluator.
 - [ ] Training pipeline and explicit automated model search results.
 - [ ] Selected model registered and deployed for inference.
 - [ ] Monitoring reports/dashboard with training/validation reference data.
@@ -37,14 +37,14 @@ Teammates will be invited as collaborators once their usernames are supplied. Ea
 - [ ] Changed test API predictions, metric, and monitoring comparison using the same model.
 - [ ] Presentation with GitHub link, member contributions, and video demo of steps #7 and #9.
 
-Status: Person 1 data preparation, EDA, split exports, and shared evaluation are complete. Model training, serving, and monitoring belong to the remaining work.
+Status: Person 1 data preparation, EDA, reproducible split export, and shared evaluation are implemented. Dataset/metric presentation content is in the notebook; a presentation deck is still to be assembled. Model training, serving, and monitoring belong to the remaining work.
 
 
 ## Person 1 notebook
 
 Open `notebooks/01_eda_and_data_preparation.ipynb` in VS Code. It contains executed EDA, findings in Markdown cells, query-grouped splitting, preprocessing, and metric examples.
 
-Install `requirements-person1.txt` in a Python 3.11 environment to rerun it. Place the three dataset files from the [dataset release](https://github.com/hyiqinn-hhh/amazon-esci-mlops/releases/tag/dataset-v1) in `data/raw/`. Large raw and prepared datasets stay local.
+Install `requirements-person1.txt` in a Python 3.11 environment to rerun it. Place the three dataset files from the [dataset release](https://github.com/hyiqinn-hhh/amazon-esci-mlops/releases/tag/dataset-v1) in `data/raw/`. Large raw and prepared datasets stay local. Run all cells in order, including the export cell in Section 7.1, to create the processed files. The notebook verifies each saved file before replacing an existing copy. A fresh clone contains no processed datasets.
 
 Use the training file as the monitoring reference. Local prepared files: `data/processed/train.parquet`, `validation.parquet`, and `test.parquet`. Training/validation/test contain 335,658 / 83,995 / 181,701 pairs, respectively.
 
@@ -54,7 +54,7 @@ Use the training file as the monitoring reference. Local prepared files: `data/p
 
 NDCG@10 uses linear gains E=1, S=0.1, C=0.01, I=0; ties break by product ID; zero-IDCG queries score zero; queries receive equal weight. Run evaluator tests with `python -m unittest discover -s tests -v`.
 
-Use query_text, product_title_text, and product_description_text as prepared text inputs. They fill missing values and normalize whitespace. Original text, missingness indicators, character lengths, IDs, labels, gains, official split and project_split are retained. Never use labels, gains, IDs or split flags as model predictors. For corrupted inputs, regenerate cleaned text and length/missingness fields after changing the original fields.
+For the clean title-only baseline, use `query_text` with `product_title_clean`. For the enriched candidate, use `query_text` with `product_text`. Choose between them using validation NDCG@10 and use that representation consistently in training and serving. The legacy `product_title_text` and `product_description_text` fields only normalize whitespace and may retain HTML; they are kept for comparison, not recommended as the HTML-cleaned inputs. Original text, missingness indicators, character lengths, IDs, labels, gains, official split and project_split are retained. Never use labels, gains, IDs or split flags as model predictors. For corrupted inputs, regenerate cleaned text and length/missingness fields after changing the original fields.
 
 ## Product-text improvements
 
