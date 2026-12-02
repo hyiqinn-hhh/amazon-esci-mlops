@@ -4,3 +4,13 @@ __pycache__/
 .env
 .DS_Store
 *.parquet.part
+
+# Local run artifacts from the training pipeline (Person 2)
+mlruns/
+mlartifacts/
+.prefect/
+h2o_logs/
+h2ologs/
+*.h2o_model
+mlflow.db
+mlflow.db-journal

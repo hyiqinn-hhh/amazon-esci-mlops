@@ -1,0 +1,15 @@
+{
+  "registered_model": "esci-relevance-ranker",
+  "semver": "1.0.0",
+  "alias": "v1-0-0",
+  "load_uri": "models:/esci-relevance-ranker@v1-0-0",
+  "run_id": "4179f75f22c84167b390a53dd7825d31",
+  "text_field": "product_text",
+  "h2o_model_id": "GBM_2_AutoML_2_20261202_153849",
+  "validation_ndcg@10": 0.7146851693157107,
+  "runtime_requirements": [
+    "Java 17 runtime on PATH for the embedded H2O model",
+    "h2o==3.46.0.12 exactly: binary H2O models are not version-portable",
+    "mlflow.pyfunc.load_model returns a callable taking raw candidate rows"
+  ]
+}
