@@ -1,0 +1,47 @@
+artifact_path: /Users/xinyuwang/Desktop/Uchi/Q4_ML_Ops/amazon-esci-mlops/mlruns/1/models/m-84d7ecad4c1643b588272e694cd0c23e/artifacts
+flavors:
+  python_function:
+    artifacts:
+      featurizer:
+        path: artifacts/featurizer.pkl
+        uri: /var/folders/5y/3n4fsdhx62q00k0wcrzhg7dr0000gn/T/tmpvsikbskz/featurizer.pkl
+      h2o_model:
+        path: artifacts/GBM_2_AutoML_2_20261202_153849
+        uri: /private/var/folders/5y/3n4fsdhx62q00k0wcrzhg7dr0000gn/T/tmpvsikbskz/GBM_2_AutoML_2_20261202_153849
+    cloudpickle_version: 3.1.3
+    code: code
+    env:
+      conda: conda.yaml
+      virtualenv: python_env.yaml
+    loader_module: mlflow.pyfunc.model
+    python_model: python_model.pkl
+    python_version: 3.13.5
+    streamable: false
+is_signature_from_type_hint: false
+mlflow_version: 3.18.0
+model_id: m-84d7ecad4c1643b588272e694cd0c23e
+model_size_bytes: 10263786
+model_uuid: m-84d7ecad4c1643b588272e694cd0c23e
+prompts: null
+run_id: 4179f75f22c84167b390a53dd7825d31
+signature:
+  inputs: '[{"type": "string", "name": "query_text", "required": true}, {"type": "string",
+    "name": "product_text", "required": true}, {"type": "string", "name": "product_title_clean",
+    "required": true}, {"type": "string", "name": "product_brand_clean", "required":
+    true}, {"type": "string", "name": "product_color_clean", "required": true}, {"type":
+    "long", "name": "query_length", "required": true}, {"type": "long", "name": "product_title_clean_length",
+    "required": true}, {"type": "long", "name": "product_description_clean_length",
+    "required": true}, {"type": "long", "name": "product_bullet_point_clean_length",
+    "required": true}, {"type": "long", "name": "product_brand_clean_length", "required":
+    true}, {"type": "long", "name": "product_color_clean_length", "required": true},
+    {"type": "long", "name": "product_text_length", "required": true}, {"type": "boolean",
+    "name": "query_missing", "required": true}, {"type": "boolean", "name": "product_title_clean_missing",
+    "required": true}, {"type": "boolean", "name": "product_description_clean_missing",
+    "required": true}, {"type": "boolean", "name": "product_bullet_point_clean_missing",
+    "required": true}, {"type": "boolean", "name": "product_brand_clean_missing",
+    "required": true}, {"type": "boolean", "name": "product_color_clean_missing",
+    "required": true}]'
+  outputs: '[{"type": "double", "name": "score", "required": true}]'
+  params: null
+type_hint_from_example: false
+utc_time_created: '2026-12-02 21:48:37.311604'
