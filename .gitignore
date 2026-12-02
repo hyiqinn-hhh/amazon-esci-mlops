@@ -12,3 +12,5 @@ mlartifacts/
 h2o_logs/
 h2ologs/
 *.h2o_model
+mlflow.db
+mlflow.db-journal
