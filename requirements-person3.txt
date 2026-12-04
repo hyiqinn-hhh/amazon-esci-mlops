@@ -1,0 +1,5 @@
+-r models/esci-relevance-ranker-v1.0.0/requirements.txt
+fastapi==0.135.2
+uvicorn==0.41.0
+httpx==0.28.1
+pyarrow==23.0.1

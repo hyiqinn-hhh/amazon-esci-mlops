@@ -14,3 +14,6 @@ h2ologs/
 *.h2o_model
 mlflow.db
 mlflow.db-journal
+
+# Local API replay evidence and Person 4's delivered dataset copy
+/artifacts/person3/

@@ -1,0 +1,15 @@
+.git
+.venv
+**/__pycache__
+.DS_Store
+data
+notebooks
+docs
+artifacts/person3
+mlruns
+mlartifacts
+.prefect
+h2ologs
+h2o_logs
+*.db
+*.docx
