@@ -165,3 +165,74 @@ Section 5.8 of the notebook cleans recognizable HTML tags, decodes HTML entities
 `product_text` contains the title, description when available (otherwise bullet points), and available brand/color. `product_text_source` records description/bullet_points/metadata_only/title_only; `product_text_length` measures characters. Compare this enriched input against the query/title baseline on validation before choosing it for training.
 
 The conflicting-label audit checks identical normalized query and enriched product text with different labels in the development pool. It flags examples for review and does not change benchmark labels or remove candidates. Rebuild all cleaned and enriched fields after changing raw test features for the later corruption experiment.
+
+## Person 3 — Deployment and Inference Validation
+
+[Notebook 03](notebooks/03_deployment_and_inference_validation.ipynb) shows the deployment and measured results. [Presentation notes](docs/person3_slides.md) contain the video sequence. The API uses the checked-in MLflow GBM v1.0.0. Its request accepts one query with candidate product identifiers and raw metadata, and it returns the candidate rankings with the model version, request ID and service latency. The batch route uses the same scorer for full-dataset validation.
+
+The [test results](docs/person3_results.md) summarize both full replays and the monitoring alerts. Download the [replay evidence ZIP](artifacts/person3/person3-replay-evidence.zip) through Git LFS and use the [Person 3 to Person 4 handoff](docs/person3_to_person4.md) to extract and verify the evidence.
+
+### Build and start the service
+
+Use Docker Desktop or Docker Engine, and run these commands from the repository root after Git LFS has populated `data/processed/`. The image includes the model and Java 17. The bind mounts keep the datasets on disk and write the experiments to the host.
+
+With [Docker Engine in Lima](https://lima-vm.io/docs/examples/containers/docker/), run the same commands from the repository root inside the VM shell. Mount the checkout into the VM so it can read the inputs and write the evidence directory.
+
+```bash
+mkdir -p artifacts/person3/input
+docker build -t esci-person3:1.0.0 .
+docker run --rm --entrypoint python esci-person3:1.0.0 -m unittest discover -s tests -v
+docker run --rm -d --name esci-serving \
+  -p 127.0.0.1:8000:8000 \
+  --mount "type=bind,source=$PWD/data/processed,target=/app/data/processed,readonly" \
+  --mount "type=bind,source=$PWD/artifacts/person3,target=/app/artifacts/person3" \
+  esci-person3:1.0.0
+curl --fail --retry 15 --retry-connrefused --retry-delay 2 http://127.0.0.1:8000/health
+```
+
+Use the interactive API documentation at [localhost:8000/docs](http://127.0.0.1:8000/docs) or call the single-query endpoint from the terminal:
+
+```bash
+curl --fail-with-body -sS http://127.0.0.1:8000/rerank \
+  -H 'Content-Type: application/json' \
+  --data '{
+    "query_id": 7,
+    "query": "blue cotton shirt",
+    "candidates": [
+      {"product_id":"shirt","product_title":"Blue cotton shirt"},
+      {"product_id":"shoes","product_title":"Leather running shoes"}
+    ]
+  }'
+```
+
+The US locale defaults to `us`. Each candidate needs a unique `product_id` in its query. `product_title`, `product_description`, `product_bullet_point`, `product_brand` and `product_color` are raw text fields and may be null. Ranking scores come from the registered model. Ground-truth labels stay in the replay client for offline evaluation.
+
+### Run the two experiments
+
+First check the deployed model on validation and then complete Canvas #7 on the original test set:
+
+```bash
+docker exec esci-serving python -m src.serving.replay run \
+  --variant validation --input data/processed/validation.parquet --out artifacts/person3/validation
+docker exec esci-serving python -m src.serving.replay run \
+  --variant clean --input data/processed/test.parquet --out artifacts/person3/clean
+```
+
+Expect validation NDCG@10 near `0.7147`. The original test run covers 8,956 queries and 181,701 candidates. Each command publishes its output directory after scoring the complete input. Choose a new output directory for a repeat run or archive the previous directory first. On failure, inspect `<out>.failure.json` and `docker logs esci-serving`.
+
+For Canvas #9, put Person 4's Parquet copy at `artifacts/person3/input/test_changed.parquet`. It needs the original query, product metadata, candidate keys and relevance labels, with effective changes in both the title and description. The script checks those two fields and uses the same container and batch size as #7:
+
+```bash
+docker exec esci-serving python -m src.serving.replay run \
+  --variant changed --input artifacts/person3/input/test_changed.parquet \
+  --reference-clean data/processed/test.parquet --out artifacts/person3/changed
+docker exec esci-serving python -m src.serving.replay compare \
+  --clean artifacts/person3/clean --changed artifacts/person3/changed \
+  --out artifacts/person3/comparison.md
+```
+
+Each completed run has `summary.json` for coverage, NDCG@10, batch latency and model identity, `predictions.parquet` for candidate keys, scores and input monitoring fields, `requests.parquet` for per-HTTP-request status and latency, and `per_query.parquet` for the shared evaluator's query-level metric. Give Person 4 the clean and changed predictions and requests to join by `request_id`. Use the training split as the input monitoring reference. Put the verified monitoring findings and dashboard links in `artifacts/person3/monitoring.md` for Notebook 03. If the serving revision or model changes, record both runs with that same revision and model.
+
+To rerun Notebook 03, open it in VS Code or Jupyter with `ipykernel`, `pandas` and `pyarrow` available in the selected Python kernel. It reads the saved local evidence and keeps the pending experiment visible when the changed run is still outstanding. The compact executed outputs can also be reviewed on GitHub.
+
+Stop the demonstration service with `docker stop esci-serving`.

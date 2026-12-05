@@ -14,3 +14,7 @@ h2ologs/
 *.h2o_model
 mlflow.db
 mlflow.db-journal
+
+# Local API replay outputs and the shared Git LFS archive
+/artifacts/person3/*
+!/artifacts/person3/person3-replay-evidence.zip
