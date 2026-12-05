@@ -28,7 +28,7 @@ Primary metric: query-averaged NDCG@10. Document relevance gains and tie handlin
 | Person 1 | @hyiqinn-hhh | Dataset, EDA, train/validation/test preparation, shared evaluator, dataset/metric slides |
 | Person 2 | @CiiiW | Prefect pipeline, AutoML search, MLflow tracking/registry, training slides |
 | Person 3 | To be added | Docker/FastAPI deployment, clean and changed inference validation, video demo |
-| Person 4 | To be added | Evidently monitoring, reproducible title/description corruption, drift comparisons |
+| Person 4 | @zhongjiaying | Evidently monitoring, reproducible title/description corruption, drift comparisons, automated alerts |
 
 ## Collaboration
 
@@ -39,14 +39,15 @@ Collaborator invitations have been sent to @RuiGong01, @zhongjiaying, and @CiiiW
 - [x] EDA, label counts, missing values, query/candidate counts, text lengths.
 - [x] Reproducible query-grouped validation split and NDCG@10 evaluator.
 - [x] Training pipeline and explicit automated model search results.
-- [x] Selected model registered. [ ] Deployed for inference.
-- [ ] Monitoring reports/dashboard with training/validation reference data.
-- [ ] Clean test API predictions, metric, and monitoring evidence.
-- [ ] Separate changed test copy modifying product_title and product_description with a fixed seed, preserving labels and IDs.
-- [ ] Changed test API predictions, metric, and monitoring comparison using the same model.
+- [x] Selected model registered and deployed for inference.
+- [x] Monitoring reports/dashboard with training reference data.
+- [x] Clean test API predictions, metric, and monitoring evidence.
+- [x] Separate changed test copy modifying product_title and product_description with a fixed seed, preserving labels and IDs.
+- [x] Changed test API predictions, metric, and monitoring comparison using the same model.
+- [x] Automated input/score/ranking/latency checks and persistent alert deduplication, verified with real replay evidence.
 - [ ] Presentation with GitHub link, member contributions, and video demo of steps #7 and #9.
 
-Status: Person 1 data preparation, EDA, reproducible split export, and shared evaluation are implemented. Person 2 training pipeline, AutoML search, MLflow tracking and the semantically versioned model registry are implemented, and `esci-relevance-ranker` 1.0.0 is registered and committed under `models/`. Dataset/metric and training presentation content is in the notebooks; a presentation deck is still to be assembled. Serving and monitoring belong to the remaining work.
+Status on this branch: serving, paired test replays, input monitoring and automated alerts are implemented. Person 3's full clean/changed API evidence has been independently checked against the input files and shared evaluator by Person 4. Each run contains 8,956 queries, 181,701 candidate pairs and 140 successful HTTP batches. NDCG@10 is 0.716876 on clean data and 0.695951 on changed data. Monitoring triggers input drift, score drift and ranking degradation warnings; replaying the monitoring check deduplicates the event. See the [evidence scope and reproduction instructions](docs/person3_to_person4.md). The final team presentation/video delivery remains to be verified; the ZIP does not include the validation replay, standalone API example or video. These branch-level checks do not imply that the PRs have been merged into main.
 
 
 ## Person 1 notebook
@@ -231,9 +232,11 @@ docker exec esci-serving python -m src.serving.replay compare \
   --out artifacts/person3/comparison.md
 ```
 
-Each completed run has `summary.json` for coverage, NDCG@10, batch latency and model identity, `predictions.parquet` for candidate keys, scores and input monitoring fields, `requests.parquet` for per-HTTP-request status and latency, and `per_query.parquet` for the shared evaluator's query-level metric. Give Person 4 the clean and changed predictions and requests to join by `request_id`. Use the training split as the input monitoring reference. Put the verified monitoring findings and dashboard links in `artifacts/person3/monitoring.md` for Notebook 03. If the serving revision or model changes, record both runs with that same revision and model.
+Each completed run has `summary.json` for coverage, NDCG@10, batch latency and model identity, `predictions.parquet` for candidate keys, scores and input monitoring fields, `requests.parquet` for per-HTTP-request status and latency, and `per_query.parquet` for the shared evaluator's query-level metric. Give Person 4 the clean and changed predictions and requests to join by `request_id`. Use the training split as the input monitoring reference. Notebook 03 reads the structured monitoring event directly after the watcher runs; neither `comparison.md` nor `monitoring.md` is required. If the serving revision or model changes, record both runs with that same revision and model.
 
-To rerun Notebook 03, open it in VS Code or Jupyter with `ipykernel`, `pandas` and `pyarrow` available in the selected Python kernel. It reads the saved local evidence and keeps the pending experiment visible when the changed run is still outstanding. The compact executed outputs can also be reviewed on GitHub.
+To rerun Notebook 03, use a Python 3.13 kernel with `requirements-person4.txt` and `ipykernel` installed. Populate the original/changed input Parquet files with Git LFS, extract the replay ZIP and run the watcher below. The notebook validates full replay records against their inputs, recomputes the comparison and checks monitoring provenance before displaying alerts. It performs no new API inference. Missing standalone example/validation files are explicitly identified, and an example from the real batch replay remains available. Compact executed outputs can also be reviewed on GitHub.
+
+Recorded latency is per HTTP batch and includes all requests. The clean and changed logs are about 36 hours apart, so these measurements do not isolate the latency effect of changed inputs. A performance benchmark needs warmup, repeated interleaved runs in the same environment and a recorded container image digest.
 
 Stop the demonstration service with `docker stop esci-serving`.
 
@@ -252,8 +255,9 @@ clean/changed datasets. Run `python -m src.monitoring.report` in the separate
 `requirements-person4.txt` environment, then open
 `artifacts/person4/reports/index.html`. Compact results and the data manifest
 are in `artifacts/person4/`. Actual prediction, NDCG and latency comparisons
-await Person 3's paired API replay evidence; input drift is not a claim of
-concept drift or guaranteed performance degradation.
+have passed validation against Person 3's paired API replay evidence; see
+the [verified results](docs/person3_results.md). Input drift alone is not a
+claim of concept drift or guaranteed performance degradation.
 
 ### Automatic monitoring and alerts
 
