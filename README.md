@@ -251,13 +251,21 @@ hashes, Person 3's copy/run commands and the monitoring interpretation are in
 [`docs/person4_to_person3.md`](docs/person4_to_person3.md).
 
 Input-only Evidently reports compare training/clean, training/changed and
-clean/changed datasets. Run `python -m src.monitoring.report` in the separate
-`requirements-person4.txt` environment, then open
-`artifacts/person4/reports/index.html`. Compact results and the data manifest
-are in `artifacts/person4/`. Actual prediction, NDCG and latency comparisons
+clean/changed datasets. Extract `artifacts/person4/reports.zip` into
+`artifacts/person4/`, then open `artifacts/person4/reports/index.html`.
+To regenerate them in the separate `requirements-person4.txt` environment,
+run `python -m src.monitoring.report --out artifacts/person4/reproduced/reports`.
+CSV/JSON results are bundled inside the ZIP; the data manifest and findings
+remain under `artifacts/person4/`. Actual prediction, NDCG and latency comparisons
 have passed validation against Person 3's paired API replay evidence; see
 the [verified results](docs/person3_results.md). Input drift alone is not a
 claim of concept drift or guaranteed performance degradation.
+
+The repository retains shared input data, replay evidence and the report bundle.
+The proposal DOCX, generated audit table, duplicate loose report exports, local
+environments and runtime monitoring outputs are ignored. The five small files
+under `tests/` verify ranking, serving, data preservation, replay completeness
+and alert behavior; they are retained as executable checks.
 
 ### Automatic monitoring and alerts
 

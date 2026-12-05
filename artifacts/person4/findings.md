@@ -2,10 +2,11 @@
 
 These are measured **input-only** results on the full training reference
 (335,658 pairs), clean test (181,701 pairs) and changed test (the same 181,701
-pairs). API predictions, NDCG@10 changes and request latency are not yet part
-of this evidence. See `dataset_manifest.json` for corruption rules and hashes,
-`summary.json` for full numerical results, and `reports.zip` for the three
-Evidently HTML reports.
+pairs). API predictions, NDCG@10 changes and request latency are covered
+separately in the [verified replay results](../../docs/person3_results.md).
+See `dataset_manifest.json` for corruption rules and hashes. The shared
+`reports.zip` contains `reports/summary.json`, the CSV results and the three
+Evidently HTML reports; duplicate loose CSV/JSON exports are excluded from Git.
 
 | Measurement | Train | Clean test | Changed test |
 | --- | ---: | ---: | ---: |
@@ -47,5 +48,5 @@ are summaries, not independent statistical evidence.
 The experiment jointly changes titles and descriptions. It cannot separately
 attribute a measured effect to either intervention without additional ablation
 runs. Retained labels measure robustness to metadata corruption; this is not
-evidence of concept drift. Whether ranking quality declines must be measured
-with Person 3's same-model clean/changed replays.
+evidence of concept drift. Ranking quality is measured separately with
+Person 3's same-model clean/changed replays linked above.

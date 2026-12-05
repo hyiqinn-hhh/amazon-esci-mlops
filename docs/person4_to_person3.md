@@ -65,9 +65,12 @@ Measured counts:
 | Candidate rows with changed titles | 54,551 |
 | Candidate rows with changed descriptions | 45,363 |
 
-`test_changed_audit.parquet` contains one row per affected product, title
-before/after, modification flags and original cleaned-description length.
-The manifest records input/output/audit hashes and implementation hashes.
+The optional `test_changed_audit.parquet` contains one row per affected product,
+title before/after, modification flags and original cleaned-description length.
+It is a generated local file, excluded from Git and not required by serving or
+monitoring. The reproduction command below creates it alongside the changed
+dataset. The committed manifest retains the original generation paths,
+input/output/audit hashes and implementation hashes for provenance.
 
 ## Reproduce without a model, JVM or API
 
@@ -82,7 +85,7 @@ python3.13 -m venv .venv-person4
 .venv-person4/bin/python -m src.monitoring.dataset \
   --output artifacts/person4/reproduced/test_changed.parquet \
   --manifest artifacts/person4/reproduced/manifest.json
-.venv-person4/bin/python -m src.monitoring.report
+.venv-person4/bin/python -m src.monitoring.report --out artifacts/person4/reproduced/reports
 ```
 
 Commands run from the repository root. Generation refuses to overwrite
@@ -91,7 +94,8 @@ existing outputs. The complete result passes Person 3's `read_input` and
 
 ## What monitoring covers now
 
-Open `artifacts/person4/reports/index.html`. It links to three offline
+Extract the committed `artifacts/person4/reports.zip` into `artifacts/person4/`
+and open `artifacts/person4/reports/index.html`. It links to three offline
 Evidently reports: train vs clean, train vs changed, and clean vs changed.
 All **335,658 training pairs** and both complete test copies are included;
 no test subsampling or label-driven selection is used.
@@ -113,11 +117,13 @@ more weight; query length is candidate-weighted too. Clean-vs-changed uses
 exactly the same candidates. A natural train/test difference is not caused
 by the perturbation. A non-drifting marginal does not prove unchanged relevance.
 
-Compact results are committed under `artifacts/person4/`. Download and unzip
+The manifest and input findings are committed under `artifacts/person4/`.
+CSV/JSON results are stored once inside the shared ZIP. Download and unzip
 [`reports.zip`](../artifacts/person4/reports.zip), then open `reports/index.html`
 to view all three Evidently reports without installing Python. Full HTML and
-raw JSON exports also exist locally in the ignored `reports/` folder and can
-be recreated with the command above. Evidently API reference:
+raw JSON exports exist in the ignored `reports/` folder after extraction. The
+command above regenerates a separate bundle under `reproduced/` without
+overwriting the committed ZIP. Evidently API reference:
 https://evidentlyai.github.io/evidently/api-reference/v0.7.19/evidently/core/report.html
 
 ## Return these artifacts to Person 4
@@ -129,7 +135,8 @@ For **both** `artifacts/person3/clean/` and `artifacts/person3/changed/`:
 - `per_query.parquet`: query-level NDCG values.
 - `summary.json`: model/serving identity, coverage and metrics.
 
-Prediction drift, NDCG differences and latency comparison remain pending
-these actual API runs. Request latency must be analyzed once per request,
-not replicated once per candidate after joining logs. The input experiment
-does not itself establish a model-performance decline or concept drift.
+These artifacts have now been received and independently validated; see the
+[Person 3 handoff](person3_to_person4.md) and [verified results](person3_results.md).
+Request latency is analyzed once per request, not replicated once per candidate
+after joining logs. The input experiment alone does not establish a
+model-performance decline or concept drift.
