@@ -17,3 +17,8 @@ mlflow.db-journal
 
 # Local API replay evidence and Person 4's delivered dataset copy
 /artifacts/person3/
+
+# Person 4 local environment and full HTML/JSON report exports
+.venv-person4/
+/artifacts/person4/reports/
+/artifacts/person4/reproduced/

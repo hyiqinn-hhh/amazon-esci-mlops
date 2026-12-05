@@ -1,0 +1,4 @@
+Dataset,Candidate pairs,Description missing (%),Mean query coverage,Bullet fallback (%)
+train,335658,49.85,0.531,41.6
+clean,181701,50.03,0.5343,41.6
+changed,181701,74.99,0.495,64.83

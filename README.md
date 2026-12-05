@@ -234,3 +234,21 @@ Each completed run has `summary.json` for coverage, NDCG@10, batch latency and m
 To rerun Notebook 03, open it in VS Code or Jupyter with `ipykernel`, `pandas` and `pyarrow` available in the selected Python kernel. It reads the saved local evidence and keeps the pending experiment visible when the changed run is still outstanding. The compact executed outputs can also be reviewed on GitHub.
 
 Stop the demonstration service with `docker stop esci-serving`.
+
+## Person 4 — Changed test data and input monitoring
+
+The complete changed copy is `data/processed/test_changed.parquet` (Git LFS).
+It retains all 181,701 candidates, 8,956 queries and original relevance labels.
+Seed 42 selects products for title replacement (30% of unique products) and
+description removal (50% of products with a nonempty cleaned description).
+Derived fields are rebuilt with serving preprocessing. Generation, audit
+hashes, Person 3's copy/run commands and the monitoring interpretation are in
+[`docs/person4_to_person3.md`](docs/person4_to_person3.md).
+
+Input-only Evidently reports compare training/clean, training/changed and
+clean/changed datasets. Run `python -m src.monitoring.report` in the separate
+`requirements-person4.txt` environment, then open
+`artifacts/person4/reports/index.html`. Compact results and the data manifest
+are in `artifacts/person4/`. Actual prediction, NDCG and latency comparisons
+await Person 3's paired API replay evidence; input drift is not a claim of
+concept drift or guaranteed performance degradation.

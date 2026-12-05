@@ -1,0 +1,11 @@
+feature,method,distance,threshold,drift_detected
+query_length,wasserstein,0.02021010469419593,0.1,False
+product_title_clean_length,wasserstein,0.01791635602506919,0.1,False
+product_description_clean_length,wasserstein,0.00944704077986874,0.1,False
+product_text_length,wasserstein,0.012755485053104634,0.1,False
+query_term_coverage,wasserstein,0.010726523805469198,0.1,False
+jaccard,wasserstein,0.010237091496409683,0.1,False
+all_query_terms_matched,wasserstein,0.012898227546847999,0.1,False
+title_missing,jensenshannon,0.0,0.1,False
+description_missing,jensenshannon,0.0012174217069450927,0.1,False
+product_text_source,jensenshannon,0.002335825218084841,0.1,False
