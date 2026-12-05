@@ -16,6 +16,7 @@ COPY models/ models/
 COPY artifacts/person3_handoff.json artifacts/
 COPY src/ src/
 COPY tests/ tests/
+COPY config/ config/
 
 EXPOSE 8000
 HEALTHCHECK --interval=15s --timeout=5s --start-period=60s \

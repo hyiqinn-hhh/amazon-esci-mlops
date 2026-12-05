@@ -252,3 +252,88 @@ clean/changed datasets. Run `python -m src.monitoring.report` in the separate
 are in `artifacts/person4/`. Actual prediction, NDCG and latency comparisons
 await Person 3's paired API replay evidence; input drift is not a claim of
 concept drift or guaranteed performance degradation.
+
+### Automatic monitoring and alerts
+
+Use the separate Person 4 environment (`requirements-person4.txt`, Python
+3.13). On macOS/Linux, the following foreground process checks for completed
+Person 3 clean/changed replay directories every 30 seconds. It runs only while
+the process is alive; stop with Ctrl+C. It does not install an OS service.
+
+```bash
+.venv-person4/bin/python -m src.monitoring.watch --interval 30
+```
+
+The defaults read `artifacts/person3/{clean,changed}/`, the original/changed
+Parquet files under `data/processed/`, and `train.parquet` as the reference.
+Both replay directories must contain `predictions.parquet`, `requests.parquet`,
+`per_query.parquet` and `summary.json`. Alternate paths are CLI arguments.
+The watcher validates candidate completeness, input hashes, metrics, model
+identity and paired batch membership before computing monitoring decisions.
+It recomputes input features and Evidently distances; it never substitutes
+synthetic results or reuses an unverified old input report.
+
+For a scheduler or a post-replay hook after Person 3 atomically publishes both
+completed replay directories, run once:
+
+```bash
+.venv-person4/bin/python -m src.monitoring.watch --once --settle-seconds 0
+```
+
+Exit codes: **0** OK, **1** WARNING, **2** ERROR, **3** WAITING (files still
+missing/settling), **4** BUSY (another monitor owns the output lock). A skipped
+duplicate retains its original alert-status exit code. A nonzero warning is
+an intentional alert outcome, not a Python crash.
+
+Alert rules live in [`config/monitoring_policy.json`](config/monitoring_policy.json):
+
+| Rule | Default | Severity |
+| --- | --- | --- |
+| Input drift | Any individual feature distance ≥ 0.1 | WARNING |
+| Prediction score drift | Normalized Wasserstein distance ≥ 0.1 | WARNING |
+| Ranking degradation | Absolute NDCG@10 decrease ≥ 0.02 | WARNING |
+| Service latency | Request p95 increases by both ≥ 50% and ≥ 100 ms | WARNING |
+| Replay failure, invalid evidence or analysis failure | Diagnostic file or failed validation/computation | ERROR |
+| Incomplete evidence | Missing files for 600 seconds after replay evidence starts arriving | ERROR |
+
+These are **engineering defaults, not calibrated production SLAs**. The input
+threshold is unchanged from the original input experiment; outcome thresholds
+were declared before real API results arrived. Validate policy changes on
+development data and update the policy version. Do not tune thresholds to make
+the held-out corruption experiment alarm. Scores are not probabilities.
+If clean scores are constant, any nonzero raw score-distribution distance
+triggers a review warning because normalized distance is undefined.
+
+Input checks are feature-level, independent of Evidently's aggregate 50%
+drift-share flag. Alerts distinguish train-vs-clean, train-vs-changed, and
+clean-vs-changed scopes; a baseline warning is not attributed to corruption.
+Input/model metric warnings do not establish concept drift or causal latency
+changes. Whole-request p95 includes all recorded requests, including warmup.
+
+Runtime outputs (ignored by Git) are under `artifacts/person4/monitoring/`:
+
+- `status.json`: current heartbeat, including WAITING/ERROR; stdout also emits
+  structured status. BUSY cannot overwrite the active worker's heartbeat.
+- `latest.json`: pointer to the most recently processed event; consult
+  `status.json` too because newer inputs may still be pending.
+- `events/<event_id>/alerts.json`: explicit OK/WARNING/ERROR, rule decisions,
+  per-comparison input status, observed values, thresholds, run/model identity
+  when validated, UTC evaluation time, source hashes and policy provenance.
+- Successful analysis events also contain `input_metrics.json` and
+  `analysis/` with the JSON/CSV outcome calculations. These are runtime
+  artifacts, not new presentation drafts or sample experimental results.
+
+An OS lock prevents overlapping workers. Files must settle (default 2 seconds),
+and a before/after inventory check discards results if sources change mid-run.
+Content, policy and implementation hashes provide persistent deduplication
+across restarts; unchanged evidence does not rerun expensive analysis.
+`<clean-dir>.failure.json` or `<changed-dir>.failure.json` is surfaced immediately
+after settling, even when the successful replay files are absent.
+Before any replay file has arrived, the monitor stays WAITING without a timeout
+alarm. Once files start arriving, the incomplete-set timer applies; adjust
+`--incomplete-timeout` if the planned gap between clean/changed runs is longer.
+Corrected/new evidence, changed policy or changed implementation triggers a new
+event. Unchanged failures remain deduplicated: after repairing an external
+dependency without changing evidence, use a fresh `--output` directory to
+request a new attempt. Previously published events are never overwritten.
+No email, Slack or other external notification is sent.

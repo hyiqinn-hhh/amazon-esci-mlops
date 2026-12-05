@@ -23,3 +23,4 @@ mlflow.db-journal
 /artifacts/person4/reports/
 /artifacts/person4/reproduced/
 /artifacts/person4/replay_analysis*/
+/artifacts/person4/monitoring*/

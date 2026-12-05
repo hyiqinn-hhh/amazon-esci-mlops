@@ -65,30 +65,36 @@ def profile(frame):
     }
 
 
-def run_comparison(reference, current, stem):
+def compare_features(reference, current, threshold=THRESHOLD):
+    """Compute Evidently distances without exporting presentation artifacts."""
     from evidently import DataDefinition, Dataset, Report
     from evidently.presets import DataDriftPreset
 
     definition = DataDefinition(numerical_columns=NUMERIC, categorical_columns=CATEGORICAL)
     snapshot = Report([DataDriftPreset(
-        num_method="wasserstein", num_threshold=THRESHOLD,
-        cat_method="jensenshannon", cat_threshold=THRESHOLD, drift_share=0.5,
+        num_method="wasserstein", num_threshold=threshold,
+        cat_method="jensenshannon", cat_threshold=threshold, drift_share=0.5,
     )]).run(
         current_data=Dataset.from_pandas(current, data_definition=definition),
         reference_data=Dataset.from_pandas(reference, data_definition=definition),
     )
-    snapshot.save_html(str(stem.with_suffix(".html")))
     payload = json.loads(snapshot.json())
-    stem.with_suffix(".json").write_text(json.dumps(payload, indent=2) + "\n")
     rows = []
     for metric in payload["metrics"]:
         config = metric["config"]
         if config["type"].endswith(":ValueDrift"):
             rows.append({"feature": config["column"], "method": config["method"],
-                         "distance": float(metric["value"]), "threshold": THRESHOLD,
-                         "drift_detected": bool(metric["value"] >= THRESHOLD)})
+                         "distance": float(metric["value"]), "threshold": threshold,
+                         "drift_detected": bool(metric["value"] >= threshold)})
     if {r["feature"] for r in rows} != set(NUMERIC + CATEGORICAL):
         raise ValueError("Evidently omitted monitoring features")
+    return snapshot, payload, rows
+
+
+def run_comparison(reference, current, stem):
+    snapshot, payload, rows = compare_features(reference, current)
+    snapshot.save_html(str(stem.with_suffix(".html")))
+    stem.with_suffix(".json").write_text(json.dumps(payload, indent=2) + "\n")
     return rows
 
 

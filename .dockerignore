@@ -1,11 +1,13 @@
 .git
 .venv
+.venv-person4
 **/__pycache__
 .DS_Store
 data
 notebooks
 docs
 artifacts/person3
+artifacts/person4
 mlruns
 mlartifacts
 .prefect
