@@ -2,9 +2,16 @@
 
 Both full test replays are complete. Person 3 ran the original and changed Parquet files through the same Dockerized FastAPI service and registered model `esci-relevance-ranker` `1.0.0`. The [results summary](person3_results.md) and [Notebook 03](../notebooks/03_deployment_and_inference_validation.ipynb) contain the measured results. [Person 3 deployment PR](https://github.com/hyiqinn-hhh/amazon-esci-mlops/pull/2)
 
-## Replay folders to share
+## Download the replay evidence
 
-Copy both output folders into the receiving checkout with the directory names intact. The full Parquet logs are local run artifacts under the ignored `artifacts/person3/` directory. The results and handoff documents are in GitHub.
+The [replay evidence ZIP](../artifacts/person3/person3-replay-evidence.zip) contains the four files for each completed run. Download it from GitHub or use Git LFS from a checkout containing the archive’s pointer. Extract into `artifacts/person3/` to use the monitoring command below. The archive is approximately 576 MB. Use a fresh output location if you already have replay folders to preserve.
+
+```bash
+git lfs pull --include="artifacts/person3/person3-replay-evidence.zip" --exclude=""
+unzip -n artifacts/person3/person3-replay-evidence.zip -d artifacts/person3
+```
+
+Archive SHA-256 is `e87ada84bf5875d16149c2f39629a6a66713a6592e7738d272e1e6c120653bc6`.
 
 | Replay | Local folder relative to the repository root | Run ID | NDCG@10 |
 | --- | --- | --- | ---: |
