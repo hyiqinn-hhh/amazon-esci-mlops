@@ -170,6 +170,8 @@ The conflicting-label audit checks identical normalized query and enriched produ
 
 [Notebook 03](notebooks/03_deployment_and_inference_validation.ipynb) shows the deployment and measured results. [Presentation notes](docs/person3_slides.md) contain the video sequence. The API uses the checked-in MLflow GBM v1.0.0. Its request accepts one query with candidate product identifiers and raw metadata, and it returns the candidate rankings with the model version, request ID and service latency. The batch route uses the same scorer for full-dataset validation.
 
+The [test results](docs/person3_results.md) summarize both full replays and the monitoring alerts. Download the [replay evidence ZIP](artifacts/person3/person3-replay-evidence.zip) through Git LFS and use the [Person 3 to Person 4 handoff](docs/person3_to_person4.md) to extract and verify the evidence.
+
 ### Build and start the service
 
 Use Docker Desktop or Docker Engine, and run these commands from the repository root after Git LFS has populated `data/processed/`. The image includes the model and Java 17. The bind mounts keep the datasets on disk and write the experiments to the host.
