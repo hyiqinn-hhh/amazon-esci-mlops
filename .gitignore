@@ -22,3 +22,4 @@ mlflow.db-journal
 .venv-person4/
 /artifacts/person4/reports/
 /artifacts/person4/reproduced/
+/artifacts/person4/replay_analysis*/
