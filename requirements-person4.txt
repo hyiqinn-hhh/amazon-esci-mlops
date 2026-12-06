@@ -1,0 +1,11 @@
+# Python 3.13.5. Input/outcome monitoring and local automation; no MLflow, H2O or JVM required.
+evidently==0.7.19
+# Evidently 0.7.19 still imports a pandas internal removed in pandas 3.
+pandas==2.3.3
+numpy==2.5.5
+pyarrow==23.0.1
+scikit-learn==1.9.1
+scipy==1.18.1
+# Person 3 replay-contract tests (no live server needed).
+fastapi==0.135.2
+httpx==0.28.1

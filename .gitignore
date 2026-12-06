@@ -18,3 +18,19 @@ mlflow.db-journal
 # Local API replay outputs and the shared Git LFS archive
 /artifacts/person3/*
 !/artifacts/person3/person3-replay-evidence.zip
+
+# Person 4 local environment and full HTML/JSON report exports
+.venv-person4/
+/artifacts/person4/reports/
+/artifacts/person4/reproduced/
+/artifacts/person4/replay_analysis*/
+/artifacts/person4/monitoring*/
+
+# Local proposal and reproducible outputs; shared reports live in reports.zip
+/Amazon_ESCI_Task1_MLOps_Project_Proposal.docx
+/data/processed/*_audit.parquet
+/artifacts/person4/clean_vs_changed.csv
+/artifacts/person4/train_vs_changed.csv
+/artifacts/person4/train_vs_clean.csv
+/artifacts/person4/input_summary.csv
+/artifacts/person4/summary.json

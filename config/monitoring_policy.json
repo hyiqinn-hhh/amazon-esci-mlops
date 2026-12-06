@@ -1,0 +1,9 @@
+{
+  "version": "1.0.0",
+  "description": "Engineering defaults, not calibrated production SLAs. Input distance retains the original 0.1 threshold; outcome thresholds are declared before real API evidence is available. Validate on development data before production use.",
+  "input_distance": 0.1,
+  "score_normalized_distance": 0.1,
+  "ndcg_absolute_drop": 0.02,
+  "service_p95_ratio": 1.5,
+  "service_p95_increase_ms": 100.0
+}

@@ -28,7 +28,7 @@ Primary metric: query-averaged NDCG@10. Document relevance gains and tie handlin
 | Person 1 | @hyiqinn-hhh | Dataset, EDA, train/validation/test preparation, shared evaluator, dataset/metric slides |
 | Person 2 | @CiiiW | Prefect pipeline, AutoML search, MLflow tracking/registry, training slides |
 | Person 3 | To be added | Docker/FastAPI deployment, clean and changed inference validation, video demo |
-| Person 4 | To be added | Evidently monitoring, reproducible title/description corruption, drift comparisons |
+| Person 4 | @zhongjiaying | Evidently monitoring, reproducible title/description corruption, drift comparisons, automated alerts |
 
 ## Collaboration
 
@@ -39,14 +39,15 @@ Collaborator invitations have been sent to @RuiGong01, @zhongjiaying, and @CiiiW
 - [x] EDA, label counts, missing values, query/candidate counts, text lengths.
 - [x] Reproducible query-grouped validation split and NDCG@10 evaluator.
 - [x] Training pipeline and explicit automated model search results.
-- [x] Selected model registered. [ ] Deployed for inference.
-- [ ] Monitoring reports/dashboard with training/validation reference data.
-- [ ] Clean test API predictions, metric, and monitoring evidence.
-- [ ] Separate changed test copy modifying product_title and product_description with a fixed seed, preserving labels and IDs.
-- [ ] Changed test API predictions, metric, and monitoring comparison using the same model.
+- [x] Selected model registered and deployed for inference.
+- [x] Monitoring reports/dashboard with training reference data.
+- [x] Clean test API predictions, metric, and monitoring evidence.
+- [x] Separate changed test copy modifying product_title and product_description with a fixed seed, preserving labels and IDs.
+- [x] Changed test API predictions, metric, and monitoring comparison using the same model.
+- [x] Automated input/score/ranking/latency checks and persistent alert deduplication, verified with real replay evidence.
 - [ ] Presentation with GitHub link, member contributions, and video demo of steps #7 and #9.
 
-Status: Person 1 data preparation, EDA, reproducible split export, and shared evaluation are implemented. Person 2 training pipeline, AutoML search, MLflow tracking and the semantically versioned model registry are implemented, and `esci-relevance-ranker` 1.0.0 is registered and committed under `models/`. Dataset/metric and training presentation content is in the notebooks; a presentation deck is still to be assembled. Serving and monitoring belong to the remaining work.
+Status on this branch: serving, paired test replays, input monitoring and automated alerts are implemented. Person 3's full clean/changed API evidence has been independently checked against the input files and shared evaluator by Person 4. Each run contains 8,956 queries, 181,701 candidate pairs and 140 successful HTTP batches. NDCG@10 is 0.716876 on clean data and 0.695951 on changed data. Monitoring triggers input drift, score drift and ranking degradation warnings; replaying the monitoring check deduplicates the event. See the [evidence scope and reproduction instructions](docs/person3_to_person4.md). The final team presentation/video delivery remains to be verified; the ZIP does not include the validation replay, standalone API example or video. These branch-level checks do not imply that the PRs have been merged into main.
 
 
 ## Person 1 notebook
@@ -231,8 +232,122 @@ docker exec esci-serving python -m src.serving.replay compare \
   --out artifacts/person3/comparison.md
 ```
 
-Each completed run has `summary.json` for coverage, NDCG@10, batch latency and model identity, `predictions.parquet` for candidate keys, scores and input monitoring fields, `requests.parquet` for per-HTTP-request status and latency, and `per_query.parquet` for the shared evaluator's query-level metric. Give Person 4 the clean and changed predictions and requests to join by `request_id`. Use the training split as the input monitoring reference. Put the verified monitoring findings and dashboard links in `artifacts/person3/monitoring.md` for Notebook 03. If the serving revision or model changes, record both runs with that same revision and model.
+Each completed run has `summary.json` for coverage, NDCG@10, batch latency and model identity, `predictions.parquet` for candidate keys, scores and input monitoring fields, `requests.parquet` for per-HTTP-request status and latency, and `per_query.parquet` for the shared evaluator's query-level metric. Give Person 4 the clean and changed predictions and requests to join by `request_id`. Use the training split as the input monitoring reference. Notebook 03 reads the structured monitoring event directly after the watcher runs; neither `comparison.md` nor `monitoring.md` is required. If the serving revision or model changes, record both runs with that same revision and model.
 
-To rerun Notebook 03, open it in VS Code or Jupyter with `ipykernel`, `pandas` and `pyarrow` available in the selected Python kernel. It reads the saved local evidence and keeps the pending experiment visible when the changed run is still outstanding. The compact executed outputs can also be reviewed on GitHub.
+To rerun Notebook 03, use a Python 3.13 kernel with `requirements-person4.txt` and `ipykernel` installed. Populate the original/changed input Parquet files with Git LFS, extract the replay ZIP and run the watcher below. The notebook validates full replay records against their inputs, recomputes the comparison and checks monitoring provenance before displaying alerts. It performs no new API inference. Missing standalone example/validation files are explicitly identified, and an example from the real batch replay remains available. Compact executed outputs can also be reviewed on GitHub.
+
+Recorded latency is per HTTP batch and includes all requests. The clean and changed logs are about 36 hours apart, so these measurements do not isolate the latency effect of changed inputs. A performance benchmark needs warmup, repeated interleaved runs in the same environment and a recorded container image digest.
 
 Stop the demonstration service with `docker stop esci-serving`.
+
+## Person 4 — Changed test data and input monitoring
+
+The complete changed copy is `data/processed/test_changed.parquet` (Git LFS).
+It retains all 181,701 candidates, 8,956 queries and original relevance labels.
+Seed 42 selects products for title replacement (30% of unique products) and
+description removal (50% of products with a nonempty cleaned description).
+Derived fields are rebuilt with serving preprocessing. Generation, audit
+hashes, Person 3's copy/run commands and the monitoring interpretation are in
+[`docs/person4_to_person3.md`](docs/person4_to_person3.md).
+
+Input-only Evidently reports compare training/clean, training/changed and
+clean/changed datasets. Extract `artifacts/person4/reports.zip` into
+`artifacts/person4/`, then open `artifacts/person4/reports/index.html`.
+To regenerate them in the separate `requirements-person4.txt` environment,
+run `python -m src.monitoring.report --out artifacts/person4/reproduced/reports`.
+CSV/JSON results are bundled inside the ZIP; the data manifest and findings
+remain under `artifacts/person4/`. Actual prediction, NDCG and latency comparisons
+have passed validation against Person 3's paired API replay evidence; see
+the [verified results](docs/person3_results.md). Input drift alone is not a
+claim of concept drift or guaranteed performance degradation.
+
+The repository retains shared input data, replay evidence and the report bundle.
+The proposal DOCX, generated audit table, duplicate loose report exports, local
+environments and runtime monitoring outputs are ignored. The five small files
+under `tests/` verify ranking, serving, data preservation, replay completeness
+and alert behavior; they are retained as executable checks.
+
+### Automatic monitoring and alerts
+
+Use the separate Person 4 environment (`requirements-person4.txt`, Python
+3.13). On macOS/Linux, the following foreground process checks for completed
+Person 3 clean/changed replay directories every 30 seconds. It runs only while
+the process is alive; stop with Ctrl+C. It does not install an OS service.
+
+```bash
+.venv-person4/bin/python -m src.monitoring.watch --interval 30
+```
+
+The defaults read `artifacts/person3/{clean,changed}/`, the original/changed
+Parquet files under `data/processed/`, and `train.parquet` as the reference.
+Both replay directories must contain `predictions.parquet`, `requests.parquet`,
+`per_query.parquet` and `summary.json`. Alternate paths are CLI arguments.
+The watcher validates candidate completeness, input hashes, metrics, model
+identity and paired batch membership before computing monitoring decisions.
+It recomputes input features and Evidently distances; it never substitutes
+synthetic results or reuses an unverified old input report.
+
+For a scheduler or a post-replay hook after Person 3 atomically publishes both
+completed replay directories, run once:
+
+```bash
+.venv-person4/bin/python -m src.monitoring.watch --once --settle-seconds 0
+```
+
+Exit codes: **0** OK, **1** WARNING, **2** ERROR, **3** WAITING (files still
+missing/settling), **4** BUSY (another monitor owns the output lock). A skipped
+duplicate retains its original alert-status exit code. A nonzero warning is
+an intentional alert outcome, not a Python crash.
+
+Alert rules live in [`config/monitoring_policy.json`](config/monitoring_policy.json):
+
+| Rule | Default | Severity |
+| --- | --- | --- |
+| Input drift | Any individual feature distance ≥ 0.1 | WARNING |
+| Prediction score drift | Normalized Wasserstein distance ≥ 0.1 | WARNING |
+| Ranking degradation | Absolute NDCG@10 decrease ≥ 0.02 | WARNING |
+| Service latency | Request p95 increases by both ≥ 50% and ≥ 100 ms | WARNING |
+| Replay failure, invalid evidence or analysis failure | Diagnostic file or failed validation/computation | ERROR |
+| Incomplete evidence | Missing files for 600 seconds after replay evidence starts arriving | ERROR |
+
+These are **engineering defaults, not calibrated production SLAs**. The input
+threshold is unchanged from the original input experiment; outcome thresholds
+were declared before real API results arrived. Validate policy changes on
+development data and update the policy version. Do not tune thresholds to make
+the held-out corruption experiment alarm. Scores are not probabilities.
+If clean scores are constant, any nonzero raw score-distribution distance
+triggers a review warning because normalized distance is undefined.
+
+Input checks are feature-level, independent of Evidently's aggregate 50%
+drift-share flag. Alerts distinguish train-vs-clean, train-vs-changed, and
+clean-vs-changed scopes; a baseline warning is not attributed to corruption.
+Input/model metric warnings do not establish concept drift or causal latency
+changes. Whole-request p95 includes all recorded requests, including warmup.
+
+Runtime outputs (ignored by Git) are under `artifacts/person4/monitoring/`:
+
+- `status.json`: current heartbeat, including WAITING/ERROR; stdout also emits
+  structured status. BUSY cannot overwrite the active worker's heartbeat.
+- `latest.json`: pointer to the most recently processed event; consult
+  `status.json` too because newer inputs may still be pending.
+- `events/<event_id>/alerts.json`: explicit OK/WARNING/ERROR, rule decisions,
+  per-comparison input status, observed values, thresholds, run/model identity
+  when validated, UTC evaluation time, source hashes and policy provenance.
+- Successful analysis events also contain `input_metrics.json` and
+  `analysis/` with the JSON/CSV outcome calculations. These are runtime
+  artifacts, not new presentation drafts or sample experimental results.
+
+An OS lock prevents overlapping workers. Files must settle (default 2 seconds),
+and a before/after inventory check discards results if sources change mid-run.
+Content, policy and implementation hashes provide persistent deduplication
+across restarts; unchanged evidence does not rerun expensive analysis.
+`<clean-dir>.failure.json` or `<changed-dir>.failure.json` is surfaced immediately
+after settling, even when the successful replay files are absent.
+Before any replay file has arrived, the monitor stays WAITING without a timeout
+alarm. Once files start arriving, the incomplete-set timer applies; adjust
+`--incomplete-timeout` if the planned gap between clean/changed runs is longer.
+Corrected/new evidence, changed policy or changed implementation triggers a new
+event. Unchanged failures remain deduplicated: after repairing an external
+dependency without changing evidence, use a fresh `--output` directory to
+request a new attempt. Previously published events are never overwritten.
+No email, Slack or other external notification is sent.

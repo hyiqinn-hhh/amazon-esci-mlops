@@ -1,0 +1,38 @@
+{
+  "seed": 42,
+  "title_fraction_of_unique_products": 0.3,
+  "description_fraction_of_nonempty_products": 0.5,
+  "unique_products": 164900,
+  "description_eligible_products": 84189,
+  "title_changed_products": 49470,
+  "description_removed_products": 42094,
+  "both_changed_products": 12699,
+  "pairs": 181701,
+  "queries": 8956,
+  "changes": {
+    "product_title": {
+      "raw_changed_pairs": 54551,
+      "clean_changed_pairs": 54551
+    },
+    "product_description": {
+      "raw_changed_pairs": 45363,
+      "clean_changed_pairs": 45363
+    }
+  },
+  "rules": {
+    "product_title": "Replace with a distinct cleaned title from the same input product catalog",
+    "product_description": "Empty string on sampled products with nonempty cleaned descriptions"
+  },
+  "selection_unit": "product_locale + product_id, applied consistently across queries",
+  "interpretation": "Input metadata corruption with original relevance labels; not a concept-drift claim",
+  "input": "data/processed/test.parquet",
+  "output": "data/processed/test_changed.parquet",
+  "audit": "data/processed/test_changed_audit.parquet",
+  "input_sha256": "fb8c302859953ac7cf52cd82d8160cb7c8ee7bb4cc4c0165064ff7fccd8995f8",
+  "output_sha256": "e2fa478c12e169f6bd0836840e41907c7eda74d98c4f7f93a1854665edc1cb1c",
+  "audit_sha256": "eeeb712e1dd65f7413fb1a9fca97f4a504609f5d15f0423b26c1185e0710cbd4",
+  "implementation_sha256": {
+    "src/monitoring/dataset.py": "cfe850909b8b92ae6becc938227c3f415c0b87f1be965a186bcc885fcbdd4fd1",
+    "src/serving/preprocess.py": "772b7f4cda1c462c2d31e9b3f10709115da80e8b7ef863eefc9a155059ac72a4"
+  }
+}
