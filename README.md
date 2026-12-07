@@ -27,7 +27,7 @@ Primary metric: query-averaged NDCG@10. Document relevance gains and tie handlin
 | --- | --- | --- |
 | Person 1 | @hyiqinn-hhh | Dataset, EDA, train/validation/test preparation, shared evaluator, dataset/metric slides |
 | Person 2 | @CiiiW | Prefect pipeline, AutoML search, MLflow tracking/registry, training slides |
-| Person 3 | To be added | Docker/FastAPI deployment, clean and changed inference validation, video demo |
+| Person 3 | @RuiGong01 | Docker/FastAPI deployment, clean and changed inference validation, video demo |
 | Person 4 | @zhongjiaying | Evidently monitoring, reproducible title/description corruption, drift comparisons, automated alerts |
 
 ## Collaboration
